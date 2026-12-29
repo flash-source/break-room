@@ -9,6 +9,13 @@ localStorage.setItem("token", token);
 export type State = {
   code: string; hostId: string;
   players: { id: string; name: string }[];
-  game?: unknown; turnEndsAt?: number;
+  game?: Game; turnEndsAt?: number;
 };
+
 export type Ack = { ok: boolean; code?: string; you?: string };
+
+export type Game = {
+  rows: number; cols: number; players: string[]; turn: number; lines: string[];
+  boxes: { owner: string | null; value: number | null }[][];
+  scores: Record<string, number>;
+};

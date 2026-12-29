@@ -1,9 +1,10 @@
 import { QRCodeSVG } from "qrcode.react";
 import { socket, type State } from "../socket";
+import DotsBoard from "./DotsBoard";
 
 export default function Lobby({ state, you }: { state: State; you: string }) {
   const n = state.players.length;
-  if (state.game) return <main><h2>Game started</h2></main>;
+  if (state.game) return <DotsBoard state={state} you={you} />;
   return (
     <main>
       <h2>Room {state.code}</h2>
