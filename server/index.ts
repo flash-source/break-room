@@ -6,6 +6,7 @@ import { createRoom, getRoom, addPlayer, type Room } from "./rooms.js";
 import { createGame, play, skipTurn, isOver, publicState } from "./games/dots.js";
 import { makeMatches, leaders, type Match } from "./tournament.js";
 import { createTap, tapTile } from "./games/tap.js";
+import { createAtlas, nextLetter, answer, publicAtlas } from "./games/atlas.js";
 
 const app = express();
 const http = createServer(app);
@@ -29,6 +30,7 @@ function send(room: Room) {
       game: m && publicState(m.game), turnEndsAt: m?.turnEndsAt,
       round: room.round, done: isDone(room),
       tap: room.tap && { ...room.tap, msLeft: room.tap.endsAt - Date.now() },
+      atlas: room.atlas && publicAtlas(room.atlas),
     });
   }
 }
@@ -68,6 +70,13 @@ function enter(socket: Socket, room: Room | undefined, data: any, ack: any) {
   send(room);
 }
 
+function atlasRound(room: Room) {
+  clearTimeout(room.atlasTimer);
+  nextLetter(room.atlas!);
+  if (!room.atlas!.over) room.atlasTimer = setTimeout(() => atlasRound(room), 15_000);
+  send(room);
+}
+
 io.on("connection", socket => {
   socket.on("create", (data, ack) => enter(socket, createRoom(), data, ack));
   socket.on("join", (data, ack) => enter(socket, getRoom(data?.code), data, ack));
@@ -78,6 +87,8 @@ io.on("connection", socket => {
     if (room.players.length < 2 || (room.matches && !isDone(room))) return;
     if (room.tap && !room.tap.over) return;
     room.tap = undefined;
+    if (room.atlas && !room.atlas.over) return;
+    room.atlas = undefined;
     room.round = 0;
     startRound(room, room.players.map(p => p.id));
   });
@@ -93,15 +104,35 @@ io.on("connection", socket => {
     if (!room || room.players[0]?.id !== socket.data.id || room.players.length < 2) return;
     if ((room.tap && !room.tap.over) || (room.matches && !isDone(room))) return;
     room.matches = undefined;
+    if (room.atlas && !room.atlas.over) return;
+    room.atlas = undefined;
     const tap = room.tap = createTap(room.players.map(p => p.id));
     setTimeout(() => { tap.over = true; send(room); }, 30_000);
     send(room);
   });
 
   socket.on("tap", tile => {
-  const room = getRoom(socket.data.code);
-  if (room?.tap && tapTile(room.tap, socket.data.id, Number(tile))) send(room);
+    const room = getRoom(socket.data.code);
+    if (room?.tap && tapTile(room.tap, socket.data.id, Number(tile))) send(room);
   });
+
+  socket.on("startAtlas", () => {
+    const room = getRoom(socket.data.code);
+    if (!room || room.players[0]?.id !== socket.data.id || room.players.length < 2) return;
+    if ((room.tap && !room.tap.over) || (room.atlas && !room.atlas.over)
+      || (room.matches && !isDone(room))) return;
+    room.matches = room.tap = undefined;
+    room.atlas = createAtlas(room.players.map(p => p.id));
+    atlasRound(room);
+  });
+
+  socket.on("answer", (text, ack) => {
+    const room = getRoom(socket.data.code);
+    const ok = !!room?.atlas && answer(room.atlas, socket.data.id, String(text));
+    if (typeof ack === "function") ack(ok);
+    if (ok) atlasRound(room!);
+  });
+
 });
 
 http.listen(Number(process.env.PORT) || 3000);

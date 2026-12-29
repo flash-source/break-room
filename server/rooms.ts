@@ -1,12 +1,14 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { Match } from "./tournament.js";
 import type { Tap } from "./games/tap.js";
+import type { Atlas } from "./games/atlas.js";
 
 export type Player = { id: string; token: string; name: string };
 export type Room = {
   code: string; players: Player[];
   matches?: Match[]; round?: number; 
   tap? : Tap;
+  atlas?: Atlas; atlasTimer?: NodeJS.Timeout;
 };
 
 const rooms = new Map<string, Room>();
@@ -25,7 +27,7 @@ export function createRoom(): Room {
 
 export function addPlayer(room: Room, token: string, name: string) {
   let p = room.players.find(x => x.token === token);
-  if (!p && !room.matches && !room.tap && room.players.length < 32) {
+  if (!p && !room.atlas &&  !room.matches && !room.tap && room.players.length < 32) {
     p = { id: randomUUID(), token, name: name.trim().slice(0, 16) || "Player" };
     room.players.push(p);
   }
