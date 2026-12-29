@@ -7,7 +7,7 @@ import { createRoom, getRoom, addPlayer, type Room } from "./rooms.js";
 
 const app = express();
 const http = createServer(app);
-const io = new Server(http, { cors: { origin: "http://localhost:5173" } });
+const io = new Server(http, { cors: { origin: process.env.NODE_ENV === "production" ? false : true } });
 const dist = join(import.meta.dirname, "../client/dist");
 
 app.get("/health", (_req, res) => { res.send("ok"); });
