@@ -33,9 +33,10 @@ export default function DotsBoard({ state, you }: { state: State; you: string })
 
   return (
     <main>
-      <h2>{over ? `${winners.join(" & ")} ${winners.length > 1 ? "tie" : "wins"}`
+        {g.players.length < state.players.length && <p>Round {state.round}</p>}
+        <h2>{over ? `${winners.join(" & ")} ${winners.length > 1 ? "tie" : "wins"}`
         : myTurn ? `Your turn (${left}s)` : `${name(g.players[g.turn])}'s turn (${left}s)`}</h2>
-      <svg viewBox={`-12 -12 ${g.cols * S + 24} ${g.rows * S + 24}`}>
+        <svg viewBox={`-12 -12 ${g.cols * S + 24} ${g.rows * S + 24}`}>
         {g.boxes.map((row, r) => row.map((b, c) => b.owner && (
           <g key={`${r}-${c}`}>
             <rect x={c * S} y={r * S} width={S} height={S} fill={color(b.owner)} opacity={0.6} />
@@ -52,7 +53,7 @@ export default function DotsBoard({ state, you }: { state: State; you: string })
       {g.players.map(p => (
         <div key={p} style={{ color: color(p) }}>{name(p)}: {g.scores[p]}</div>
       ))}
-      {over && you === state.hostId &&
+      {over && state.done && you === state.hostId &&
         <button onClick={() => socket.emit("start")}>Play again</button>}
     </main>
   );

@@ -2,14 +2,17 @@ import { io } from "socket.io-client";
 
 export const socket = io(import.meta.env.DEV ? `http://${location.hostname}:3000` : "");
 
-export const token = localStorage.getItem("token")
+export const store = import.meta.env.DEV ? sessionStorage : localStorage;
+
+export const token = store.getItem("token")
   ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
-localStorage.setItem("token", token);
+store.setItem("token", token);
 
 export type State = {
   code: string; hostId: string;
   players: { id: string; name: string }[];
   game?: Game; turnEndsAt?: number;
+  round?: number; done?: boolean;
 };
 
 export type Ack = { ok: boolean; code?: string; you?: string };

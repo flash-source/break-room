@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { socket, token, type State, type Ack } from "./socket";
 import Home from "./screens/Home";
 import Lobby from "./screens/Lobby";
+import { store } from "./socket";
 
 export default function App() {
   const [state, setState] = useState<State>();
@@ -10,18 +11,18 @@ export default function App() {
 
   function onAck(res: Ack) {
     if (!res.ok) {
-      localStorage.removeItem("room");
+      store.removeItem("room");
       setState(undefined);
       return setError("Can't join that room");
     }
-    localStorage.setItem("room", res.code!);
+    store.setItem("room", res.code!);
     setYou(res.you!);
     setError("");
   }
 
   useEffect(() => {
     const rejoin = () => {
-      const code = localStorage.getItem("room");
+      const code = store.getItem("room");
       const linked = new URLSearchParams(location.search).get("room");
       if (code && (!linked || linked === code))
         socket.emit("join", { code, token }, onAck);

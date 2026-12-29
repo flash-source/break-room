@@ -2,8 +2,9 @@ import express from "express";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { Server, type Socket } from "socket.io";
-import { createGame, play, skipTurn, isOver, publicState } from "./games/dots.js";
 import { createRoom, getRoom, addPlayer, type Room } from "./rooms.js";
+import { createGame, play, skipTurn, isOver, publicState } from "./games/dots.js";
+import { makeMatches, leaders, type Match } from "./tournament.js";
 
 const app = express();
 const http = createServer(app);
@@ -14,25 +15,43 @@ app.get("/health", (_req, res) => { res.send("ok"); });
 app.use(express.static(dist));
 app.use((_req, res) => res.sendFile(join(dist, "index.html")));
 
-const send = (room: Room) => io.to(room.code).emit("state", {
-  code: room.code,
-  hostId: room.players[0]?.id,
-  players: room.players.map(({ id, name }) => ({ id, name })),
-  game: room.game && publicState(room.game),
-  turnEndsAt: room.turnEndsAt,
-});
+const isDone = (room: Room) =>
+  room.matches?.length === 1 && isOver(room.matches[0].game);
 
-function startTurn(room: Room) {
-  clearTimeout(room.timer);
-  room.turnEndsAt = undefined;
-  if (room.game && !isOver(room.game)) {
-    room.turnEndsAt = Date.now() + 10_000;
-    room.timer = setTimeout(() => {
-      skipTurn(room.game!);
-      startTurn(room);
-    }, 10_000);
+function send(room: Room) {
+  for (const p of room.players) {
+    const m = room.matches?.find(m => m.game.players.includes(p.id))
+      ?? room.matches?.find(m => !isOver(m.game)) ?? room.matches?.[0];
+    io.to(p.id).emit("state", {
+      code: room.code, hostId: room.players[0]?.id,
+      players: room.players.map(({ id, name }) => ({ id, name })),
+      game: m && publicState(m.game), turnEndsAt: m?.turnEndsAt,
+      round: room.round, done: isDone(room),
+    });
+  }
+}
+
+function startTurn(room: Room, m: Match) {
+  clearTimeout(m.timer);
+  m.turnEndsAt = undefined;
+  const tournament = room.players.length > 4;
+  if (tournament && isOver(m.game) && leaders(m.game).length > 1)
+    m.game = createGame(leaders(m.game));
+
+  if (!isOver(m.game)) {
+    m.turnEndsAt = Date.now() + 10_000;
+    m.timer = setTimeout(() => { skipTurn(m.game); startTurn(room, m); }, 10_000);
+  } else if (room.matches!.length > 1 && room.matches!.every(x => isOver(x.game))) {
+    const winners = room.matches!.map(x => leaders(x.game)[0]);
+    setTimeout(() => startRound(room, winners), 5000);
   }
   send(room);
+}
+
+function startRound(room: Room, ids: string[]) {
+  room.round = (room.round ?? 0) + 1;
+  room.matches = ids.length > 4 ? makeMatches(ids) : [{ game: createGame(ids) }];
+  room.matches.forEach(m => startTurn(room, m));
 }
 
 function enter(socket: Socket, room: Room | undefined, data: any, ack: any) {
@@ -42,7 +61,7 @@ function enter(socket: Socket, room: Room | undefined, data: any, ack: any) {
     ? addPlayer(room, token, String(data?.name ?? "")) : undefined;
   if (!room || !player) return ack({ ok: false });
   socket.data = { code: room.code, id: player.id };
-  socket.join(room.code);
+  socket.join(player.id);
   ack({ ok: true, code: room.code, you: player.id });
   send(room);
 }
@@ -54,15 +73,15 @@ io.on("connection", socket => {
   socket.on("start", () => {
     const room = getRoom(socket.data.code);
     if (!room || room.players[0]?.id !== socket.data.id) return;
-    if (room.game && !isOver(room.game)) return;
-    if (room.players.length < 2 || room.players.length > 4) return;
-    room.game = createGame(room.players.map(p => p.id));
-    startTurn(room);
+    if (room.players.length < 2 || (room.matches && !isDone(room))) return;
+    room.round = 0;
+    startRound(room, room.players.map(p => p.id));
   });
 
   socket.on("move", key => {
     const room = getRoom(socket.data.code);
-    if (room?.game && play(room.game, socket.data.id, String(key))) startTurn(room);
+    const m = room?.matches?.find(m => m.game.players.includes(socket.data.id));
+    if (room && m && play(m.game, socket.data.id, String(key))) startTurn(room, m);
   });
 });
 

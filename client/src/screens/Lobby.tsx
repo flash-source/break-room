@@ -11,7 +11,9 @@ export default function Lobby({ state, you }: { state: State; you: string }) {
       <QRCodeSVG value={`${location.origin}/?room=${state.code}`} marginSize={2} />
       <ul>{state.players.map(p => <li key={p.id}>{p.name}</li>)}</ul>
       {you === state.hostId
-        ? <button disabled={n < 2 || n > 4} onClick={() => socket.emit("start")}>Start</button>
+        ? <button disabled={n < 2} onClick={() => socket.emit("start")}>
+            {n > 4 ? "Start tournament" : "Start"}
+        </button>
         : <p>Waiting for the host</p>}
     </main>
   );
