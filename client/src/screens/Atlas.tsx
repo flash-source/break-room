@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { socket, type State } from "../socket";
+import Results from "./Results";
 
 export default function Atlas({ state, you }: { state: State; you: string }) {
   const a = state.atlas!;
@@ -18,6 +19,8 @@ export default function Atlas({ state, you }: { state: State; you: string }) {
 
   const send = () => socket.emit("answer", text,
     (ok: boolean) => setError(ok ? "" : "Not accepted"));
+
+  if (a.over) return <Results state={state} you={you} scores={a.scores} again="startAtlas" />;
 
   return (
     <main>

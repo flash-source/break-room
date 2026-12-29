@@ -1,20 +1,201 @@
-body { 
-  font-family: system-ui; 
-  margin: 0; 
-  background: #111; 
-  color: #eee; 
+* {
+    box-sizing: border-box;
 }
 
-main { 
-  max-width: 360px; 
-  margin: auto; 
-  padding: 16px; 
-  display: grid; 
-  gap: 12px; 
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #111827;
 }
 
-input, button { 
-  font-size: 18px; 
-  padding: 12px; 
-  border-radius: 8px; 
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url(/bg/lobby.jpg) center / cover;
+}
+
+main {
+    width: min(100% - 24px, 420px);
+    margin: 16px auto;
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+    text-align: center;
+}
+
+input,
+button {
+    width: 100%;
+    min-height: 48px;
+    font: 600 18px system-ui, sans-serif;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid currentColor;
+}
+
+input {
+    background: #fff;
+    color: #111827;
+}
+
+button {
+    touch-action: manipulation;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 2px;
+}
+
+svg {
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-size: 20px;
+}
+
+.logo {
+    width: 75%;
+    margin: 0 auto;
+}
+
+main > svg:not([viewBox^="-12"]) {
+    width: 180px;
+    margin: 0 auto;
+} 
+
+body[data-screen="lobby"] main {
+    background: #fff;
+    border-radius: 16px;
+    border: 4px solid #1d4e63;
+}
+
+body[data-screen="lobby"] button {
+    background: #1d4e63;
+    border-color: #1d4e63;
+    color: #fff;
+}
+
+body[data-screen="dots"]::before {
+    background-image: url(/bg/dots.jpg);
+}
+
+body[data-screen="dots"] main {
+    background: rgb(255 255 255 / 0.88);
+    border-radius: 6px;
+    border: 2px solid #111827;
+}
+
+body[data-screen="dots"] button {
+    background: #111827;
+    color: #fff;
+}
+
+body[data-screen="tap"] {
+    color: #fff4e0;
+}
+
+body[data-screen="tap"]::before {
+    background-image: url(/bg/tap.jpg);
+}
+
+body[data-screen="tap"] main {
+    background: rgb(45 22 10 / 0.86);
+    border-radius: 24px;
+}
+
+body[data-screen="tap"] button {
+    background: #8a4b22;
+    border-color: #f2c078;
+    color: #fff4e0;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+body[data-screen="tap"] .tile {
+    aspect-ratio: 1;
+    background: #5a3014;
+    box-shadow: 0 5px 0 #24120a;
+}
+
+body[data-screen="tap"] .tile.lit {
+    background: #ffd166;
+    border-color: #fff;
+}
+
+body[data-screen="atlas"] {
+    color: #dff6ff;
+}
+
+body[data-screen="atlas"]::before {
+    background-image: url(/bg/atlas.jpg);
+}
+
+body[data-screen="atlas"] main {
+    background: rgb(2 24 33 / 0.75);
+    border-radius: 16px;
+    border: 1px solid #2a7f99;
+}
+
+body[data-screen="atlas"] button {
+    background: #0e7490;
+    border-color: #67e8f9;
+    color: #fff;
+}
+
+body {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: 100%;
+    align-content: center;
+}
+
+.scores {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.scores li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.scores li.winner {
+    background: #ffd166;
+    border-color: #ffd166;
+    color: #111827;
+    font-weight: 700;
 }

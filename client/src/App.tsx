@@ -36,6 +36,11 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    document.body.dataset.screen =
+    state?.tap ? "tap" : state?.atlas ? "atlas" : state?.game ? "dots" : "lobby";
+  }, [state]);
+
   if (!state) return <Home onAck={onAck} error={error} />;
   return <Lobby state={state} you={you} />;
 }

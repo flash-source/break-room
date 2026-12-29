@@ -133,6 +133,15 @@ io.on("connection", socket => {
     if (ok) atlasRound(room!);
   });
 
+  socket.on("lobby", () => {
+    const room = getRoom(socket.data.code);
+    if (!room || room.players[0]?.id !== socket.data.id) return;
+    if ((room.tap && !room.tap.over) || (room.atlas && !room.atlas.over)
+        || (room.matches && !isDone(room))) return;
+    room.matches = room.tap = room.atlas = undefined;
+    send(room);
+});
+
 });
 
 http.listen(Number(process.env.PORT) || 3000);

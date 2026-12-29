@@ -8,7 +8,7 @@ export default function Home({ onAck, error }: { onAck: (r: Ack) => void; error:
 
   return (
     <main>
-      <h1>Breakroom</h1>
+      <img className="logo" src="/logo.png" alt="breakroom" />
       <input placeholder="Your name" maxLength={16} value={name}
         onChange={e => setName(e.target.value)} />
       <input placeholder="Room code" maxLength={4} value={code}

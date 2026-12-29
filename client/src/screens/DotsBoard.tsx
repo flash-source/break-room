@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { socket, type State } from "../socket";
 
-const COLORS = ["#4cc9f0", "#f72585", "#80ed99", "#ffd166"];
+const COLORS = ["#0077b6", "#c9184a", "#2b9348", "#b35c00"];
 const S = 60;
 
 export default function DotsBoard({ state, you }: { state: State; you: string }) {
@@ -25,7 +25,7 @@ export default function DotsBoard({ state, you }: { state: State; you: string })
     const at = { x1, y1, x2, y2, strokeLinecap: "round" as const };
     return (
       <g key={key} onClick={() => myTurn && !taken && socket.emit("move", key)}>
-        <line {...at} stroke={taken ? "#eee" : "#333"} strokeWidth={6} />
+        <line {...at} stroke={taken ? "#111827" : "#d1d5db"} strokeWidth={6} />
         <line {...at} stroke="transparent" strokeWidth={22} />
       </g>
     );
@@ -39,7 +39,7 @@ export default function DotsBoard({ state, you }: { state: State; you: string })
         <svg viewBox={`-12 -12 ${g.cols * S + 24} ${g.rows * S + 24}`}>
         {g.boxes.map((row, r) => row.map((b, c) => b.owner && (
           <g key={`${r}-${c}`}>
-            <rect x={c * S} y={r * S} width={S} height={S} fill={color(b.owner)} opacity={0.6} />
+            <rect x={c * S} y={r * S} width={S} height={S} fill={color(b.owner)} opacity={0.9} />
             <text x={c * S + S / 2} y={r * S + S / 2 + 6} textAnchor="middle" fill="#fff">
               {b.value === 3 ? "+3" : b.value}
             </text>
@@ -55,6 +55,10 @@ export default function DotsBoard({ state, you }: { state: State; you: string })
       ))}
       {over && state.done && you === state.hostId &&
         <button onClick={() => socket.emit("start")}>Play again</button>}
+
+      {over && state.done && you === state.hostId &&
+        <button onClick={() => socket.emit("lobby")}>Back to games</button>}
+
     </main>
   );
 }

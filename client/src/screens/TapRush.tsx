@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { socket, type State } from "../socket";
+import Results from "./Results";
 
 export default function TapRush({ state, you }: { state: State; you: string }) {
   const t = state.tap!;
@@ -14,14 +15,17 @@ export default function TapRush({ state, you }: { state: State; you: string }) {
 
   const ranked = [...state.players].sort((a, b) => (t.scores[b.id] ?? 0) - (t.scores[a.id] ?? 0));
 
+  if (t.over) return <Results state={state} you={you} scores={t.scores} again="startTap" />;
+
   return (
     <main>
       <h2>{t.over ? "Time's up" : `Tap the lit tile (${left}s)`}</h2>
       {!t.over && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+        <div className="tiles">
           {Array.from({ length: 9 }, (_, i) => (
-            <button key={i} onPointerDown={() => socket.emit("tap", i)}
-              style={{ aspectRatio: "1", background: i === t.lit ? "#ffd166" : "#333" }} />
+            <button key={i} aria-label={`Tile ${i + 1}`}
+            className={i === t.lit ? "tile lit" : "tile"}
+            onPointerDown={() => socket.emit("tap", i)} />
           ))}
         </div>
       )}
