@@ -1,9 +1,11 @@
 import { QRCodeSVG } from "qrcode.react";
 import { socket, type State } from "../socket";
 import DotsBoard from "./DotsBoard";
+import TapRush from "./TapRush";
 
 export default function Lobby({ state, you }: { state: State; you: string }) {
   const n = state.players.length;
+  if (state.tap) return <TapRush state={state} you={you} />;
   if (state.game) return <DotsBoard state={state} you={you} />;
   return (
     <main>
@@ -15,6 +17,9 @@ export default function Lobby({ state, you }: { state: State; you: string }) {
             {n > 4 ? "Start tournament" : "Start"}
         </button>
         : <p>Waiting for the host</p>}
+
+      {you === state.hostId &&
+        <button disabled={n < 2} onClick={() => socket.emit("startTap")}>Start Tap Rush</button>}  
     </main>
   );
 }

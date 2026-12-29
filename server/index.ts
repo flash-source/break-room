@@ -5,6 +5,7 @@ import { Server, type Socket } from "socket.io";
 import { createRoom, getRoom, addPlayer, type Room } from "./rooms.js";
 import { createGame, play, skipTurn, isOver, publicState } from "./games/dots.js";
 import { makeMatches, leaders, type Match } from "./tournament.js";
+import { createTap, tapTile } from "./games/tap.js";
 
 const app = express();
 const http = createServer(app);
@@ -27,6 +28,7 @@ function send(room: Room) {
       players: room.players.map(({ id, name }) => ({ id, name })),
       game: m && publicState(m.game), turnEndsAt: m?.turnEndsAt,
       round: room.round, done: isDone(room),
+      tap: room.tap && { ...room.tap, msLeft: room.tap.endsAt - Date.now() },
     });
   }
 }
@@ -74,6 +76,8 @@ io.on("connection", socket => {
     const room = getRoom(socket.data.code);
     if (!room || room.players[0]?.id !== socket.data.id) return;
     if (room.players.length < 2 || (room.matches && !isDone(room))) return;
+    if (room.tap && !room.tap.over) return;
+    room.tap = undefined;
     room.round = 0;
     startRound(room, room.players.map(p => p.id));
   });
@@ -82,6 +86,21 @@ io.on("connection", socket => {
     const room = getRoom(socket.data.code);
     const m = room?.matches?.find(m => m.game.players.includes(socket.data.id));
     if (room && m && play(m.game, socket.data.id, String(key))) startTurn(room, m);
+  });
+
+  socket.on("startTap", () => {
+    const room = getRoom(socket.data.code);
+    if (!room || room.players[0]?.id !== socket.data.id || room.players.length < 2) return;
+    if ((room.tap && !room.tap.over) || (room.matches && !isDone(room))) return;
+    room.matches = undefined;
+    const tap = room.tap = createTap(room.players.map(p => p.id));
+    setTimeout(() => { tap.over = true; send(room); }, 30_000);
+    send(room);
+  });
+
+  socket.on("tap", tile => {
+  const room = getRoom(socket.data.code);
+  if (room?.tap && tapTile(room.tap, socket.data.id, Number(tile))) send(room);
   });
 });
 

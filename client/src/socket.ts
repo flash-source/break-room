@@ -13,6 +13,7 @@ export type State = {
   players: { id: string; name: string }[];
   game?: Game; turnEndsAt?: number;
   round?: number; done?: boolean;
+  tap?: { lit: number; scores: Record<string, number>; over: boolean; msLeft: number };
 };
 
 export type Ack = { ok: boolean; code?: string; you?: string };
