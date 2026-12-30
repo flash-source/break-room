@@ -15,6 +15,7 @@ export type State = {
   round?: number; done?: boolean;
   tap?: { lit: number; scores: Record<string, number>; over: boolean; msLeft: number };
   atlas?: { letter: string; round: number; over: boolean; last: string; scores: Record<string, number>; msLeft: number };
+  pick?: "dots" | "tap" | "atlas";
 };
 
 export type Ack = { ok: boolean; code?: string; you?: string };

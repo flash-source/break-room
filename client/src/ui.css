@@ -1,0 +1,75 @@
+.brand {
+  position: fixed;
+  z-index: 5;
+  top: 12px;
+  left: calc(100% - 122px);
+  width: 110px;
+  text-align: center;
+  color: #fff;
+  transition: top .7s ease, left .7s ease, width .7s ease;
+}
+
+.brand img {
+  display: block;
+  width: 100%;
+  filter: brightness(0) invert(1) drop-shadow(0 2px 3px rgb(0 0 0 / .7));
+}
+
+.brand p {
+  display: none;
+}
+
+.brand.intro {
+  top: 32dvh;
+  left: calc(50% - 130px);
+  width: 260px;
+}
+
+.brand.intro p {
+  display: block;
+  margin-top: 8px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px #000;
+}
+
+body[data-screen="dots"] .brand img {
+  filter: none;
+}
+
+main {
+  margin-top: 76px;
+}
+
+body button.back {
+  position: fixed;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  width: 48px;
+  padding: 0;
+  background: #fff;
+  color: #111827;
+  border-color: #111827;
+  font-size: 24px;
+}
+
+body button.game {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+body button.game img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+body button.game:disabled {
+  opacity: .7;
+}

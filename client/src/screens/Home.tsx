@@ -2,22 +2,28 @@ import { useState } from "react";
 import { socket, token, type Ack } from "../socket";
 
 export default function Home({ onAck, error }: { onAck: (r: Ack) => void; error: string }) {
+  const linked = new URLSearchParams(location.search).get("room") ?? "";
   const [name, setName] = useState("");
-  const [code, setCode] = useState(
-    new URLSearchParams(location.search).get("room") ?? "");
+  const [code, setCode] = useState(linked);
+  const [joining, setJoining] = useState(!!linked);
+  const named = !!name.trim();
 
   return (
     <main>
-      <img className="logo" src="/logo.png" alt="breakroom" />
       <input placeholder="Your name" maxLength={16} value={name}
         onChange={e => setName(e.target.value)} />
-      <input placeholder="Room code" maxLength={4} value={code}
-        onChange={e => setCode(e.target.value.toUpperCase())} />
-      <button disabled={!name.trim() || code.length !== 4}
-        onClick={() => socket.emit("join", { code, name, token }, onAck)}>Join</button>
-      <button disabled={!name.trim()}
-        onClick={() => socket.emit("create", { name, token }, onAck)}>Create room</button>
-      <p>{error}</p>
+      {joining ? <>
+        <input placeholder="Room code" maxLength={4} value={code}
+          onChange={e => setCode(e.target.value.toUpperCase())} />
+        <button disabled={!named || code.length !== 4}
+          onClick={() => socket.emit("join", { code, name, token }, onAck)}>Join room</button>
+        <button onClick={() => setJoining(false)}>Create a room instead</button>
+      </> : <>
+        <button disabled={!named}
+          onClick={() => socket.emit("create", { name, token }, onAck)}>Create a room</button>
+        <button onClick={() => setJoining(true)}>Join a room</button>
+      </>}
+      {error && <p>{error}</p>}
     </main>
   );
 }
